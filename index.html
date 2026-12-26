@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discount Margin Calculator</title>
+  <meta name="description" content="See what a discount really does to your profit per sale, your margin, and how many more units you need to sell to earn the same profit.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Discount Margin Calculator</h1>
+    <p>See what a discount really costs you in profit, and how much more you need to sell to make up for it. Everything runs in your browser.</p>
+  </header>
+
+  <main class="layout">
+    <form id="calc-form" class="panel" novalidate>
+      <section aria-labelledby="price-heading">
+        <div class="section-head">
+          <h2 id="price-heading">Price and cost</h2>
+          <label class="inline-field">
+            <span>Currency</span>
+            <select id="currency">
+              <option value="USD">USD</option>
+              <option value="GBP">GBP</option>
+              <option value="EUR">EUR</option>
+              <option value="PKR">PKR</option>
+              <option value="INR">INR</option>
+              <option value="AUD">AUD</option>
+              <option value="CAD">CAD</option>
+              <option value="AED">AED</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid">
+          <label class="field field-wide"><span>List price per unit</span><input id="listPrice" type="number" min="0" step="any" inputmode="decimal"><small>Your normal selling price, before any discount or sales tax</small></label>
+        </div>
+        <fieldset class="mode">
+          <legend>I know my</legend>
+          <div class="segmented">
+            <label><input type="radio" name="costMode" value="cost"> Unit cost</label>
+            <label><input type="radio" name="costMode" value="margin"> Margin %</label>
+          </div>
+        </fieldset>
+        <div class="grid">
+          <label class="field" id="unitCost-field"><span>Unit cost</span><input id="unitCost" type="number" min="0" step="any" inputmode="decimal"><small>Everything one sale costs you: product, packaging, shipping, fees</small></label>
+          <label class="field" id="marginPercent-field"><span>Current margin %</span><input id="marginPercent" type="number" min="0" max="100" step="any" inputmode="decimal"><small>Profit as a share of the list price</small></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="discount-heading">
+        <h2 id="discount-heading">Discount</h2>
+        <fieldset class="mode">
+          <legend>Enter the discount as</legend>
+          <div class="segmented">
+            <label><input type="radio" name="discountMode" value="percent"> Percent off</label>
+            <label><input type="radio" name="discountMode" value="price"> Sale price</label>
+          </div>
+        </fieldset>
+        <div class="grid">
+          <label class="field" id="discountPercent-field"><span>Discount %</span><input id="discountPercent" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+          <label class="field" id="discountedPrice-field"><span>Discounted price</span><input id="discountedPrice" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span>Current monthly units sold <span class="optional">optional</span></span><input id="currentUnits" type="number" min="0" step="1" inputmode="numeric"><small>Shows the exact units you would need to sell</small></label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="reset">Reset</button>
+      </div>
+    </form>
+
+    <aside class="panel results" aria-live="polite">
+      <p id="error" class="error" hidden></p>
+      <div id="output">
+        <section>
+          <h2>To earn the same profit you need</h2>
+          <p class="big"><span id="increase">–</span><span class="unit" id="increase-unit"> more sales</span></p>
+          <p id="warning" class="warning" hidden></p>
+          <table class="breakdown compare">
+            <thead>
+              <tr><th scope="col"></th><th scope="col">Before</th><th scope="col">After</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Price</th><td id="price-before">–</td><td id="price-after">–</td></tr>
+              <tr><th scope="row">Profit per unit</th><td id="profit-before">–</td><td id="profit-after">–</td></tr>
+              <tr><th scope="row">Margin</th><td id="margin-before">–</td><td id="margin-after">–</td></tr>
+            </tbody>
+          </table>
+          <dl class="stats">
+            <div><dt>Discount</dt><dd id="discount">–</dd></div>
+            <div><dt>Profit given away</dt><dd id="given-away">–</dd></div>
+            <div><dt>Unit cost</dt><dd id="unit-cost">–</dd></div>
+            <div><dt>Markup on cost</dt><dd id="markup">–</dd></div>
+          </dl>
+        </section>
+        <section id="current-result" hidden>
+          <h3>At <span id="c-units-label">–</span> units a month</h3>
+          <table class="breakdown">
+            <tbody>
+              <tr><th scope="row">Profit now</th><td id="c-profit">–</td></tr>
+              <tr><th scope="row" id="c-same-label">Profit at the same units, discounted</th><td id="c-same">–</td></tr>
+              <tr><th scope="row">Units needed for the same profit</th><td id="c-required">–</td></tr>
+              <tr class="total"><th scope="row">Extra units a month</th><td id="c-extra">–</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <button type="button" class="btn" id="copy">Copy summary</button>
+        <p id="copy-status" class="muted" role="status"></p>
+      </div>
+    </aside>
+
+    <section id="table-panel" class="panel chart-panel" aria-labelledby="table-heading">
+      <h2 id="table-heading">Discounts at your <span id="table-margin">–</span> margin</h2>
+      <p class="muted">The sales lift each discount needs before it earns you the same total profit. Once the discount reaches your margin, no amount of extra sales can make it back.</p>
+      <table class="whatif" aria-labelledby="table-heading">
+        <thead>
+          <tr><th scope="col">Discount</th><th scope="col">New margin</th><th scope="col" class="col-given">Profit given away</th><th scope="col">Sales increase needed</th><th scope="col" id="units-col" class="col-units">Units needed</th></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </section>
+
+    <section class="panel converter-panel" aria-labelledby="converter-heading">
+      <h2 id="converter-heading">Markup vs margin</h2>
+      <p>They are not the same number. <strong>Margin</strong> is profit as a share of the selling price. <strong>Markup</strong> is profit as a share of the cost. A product that costs $60 and sells for $100 makes $40 profit: that is a 40% margin but a 66.67% markup. Discounts come off the price, so it is your margin, not your markup, that a discount eats into.</p>
+      <div class="grid">
+        <label class="field"><span>Margin %</span><input id="convMargin" type="number" min="0" max="100" step="any" inputmode="decimal"><small>Markup = margin ÷ (100 − margin) × 100</small></label>
+        <label class="field"><span>Markup %</span><input id="convMarkup" type="number" min="0" step="any" inputmode="decimal"><small>Margin = markup ÷ (100 + markup) × 100</small></label>
+      </div>
+      <p id="conv-error" class="error" hidden></p>
+    </section>
+  </main>
+
+  <script src="discount.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
